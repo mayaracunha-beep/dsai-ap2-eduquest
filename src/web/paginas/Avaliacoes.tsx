@@ -26,6 +26,7 @@ interface AvaliacaoLida {
   abreEm: string
   fechaEm: string
   publicado: boolean
+  simulado?: true
   questoes?: QuestaoRef[]
 }
 
@@ -38,6 +39,7 @@ interface ResultadoLida {
   }[]
   tentativasRestantes: number
   resultado: number | null
+  revisao?: { tema: string; erros: number }[]
 }
 
 interface TentativaEnvio {
@@ -137,7 +139,7 @@ export function AvaliacaoDetalhe({ avaliacaoId, podeVerDesempenho, tituloCurso, 
         <button type="button" className="botao-secundario voltar" onClick={aoVoltar}>
           Voltar ao curso
         </button>
-        <p className="trilha">{tituloCurso} › Avaliações</p>
+        <p className="trilha">{tituloCurso} › {avaliacao.simulado ? 'Simulados' : 'Avaliações'}</p>
         <h1>{avaliacao.titulo}</h1>
         <p className="resumo-estrutura">
           Abre em {formatarData(avaliacao.abreEm)} · Fecha em {formatarData(avaliacao.fechaEm)} ·{' '}
@@ -158,6 +160,16 @@ export function AvaliacaoDetalhe({ avaliacaoId, podeVerDesempenho, tituloCurso, 
       )}
 
       {podeVerDesempenho && <DesempenhoAvaliacao key={avaliacaoId} avaliacaoId={avaliacaoId} />}
+      {resultado?.revisao && (
+        <section className="bloco-progresso" aria-label="Temas para revisão">
+          <h2>Temas para revisão</h2>
+          {resultado.revisao.length > 0 ? (
+            <ul>{resultado.revisao.map(({ tema, erros }) => (
+              <li key={tema}>{tema} · {erros} {erros === 1 ? 'erro' : 'erros'}</li>
+            ))}</ul>
+          ) : <p>{resultado.resultado === null ? 'Conclua uma tentativa para ver a revisão.' : 'Nenhum erro na última tentativa corrigida.'}</p>}
+        </section>
+      )}
 
       {!dentroDaJanela ? (
         <div className="estado-vazio">
