@@ -14,6 +14,7 @@ import { QuestoesModulo } from './Questoes'
 import { AvaliacaoDetalhe } from './Avaliacoes'
 import { CertificadoCurso } from './CertificadoCurso'
 import { RelatorioProgresso } from './RelatorioProgresso'
+import { TurmasCurso } from './TurmasCurso'
 
 interface ResumoCurso {
   id: string
@@ -474,6 +475,9 @@ function DetalheCurso({ sessao, cursoId, aoVoltar }: PropsCurso) {
 
       {sessao.papel === 'professor' && curso.donoId === sessao.usuarioId && (
         <RelatorioProgresso key={curso.id} cursoId={curso.id} />
+      )}
+      {sessao.papel === 'professor' && curso.donoId === sessao.usuarioId && (
+        <TurmasCurso key={`turmas-${curso.id}`} cursoId={curso.id} />
       )}
 
       {sessao.papel === 'estudante' && curso.progresso && (

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { api, mensagemDeErro } from '../cliente'
 
-interface ProgressoEstudante {
+export interface ProgressoEstudante {
   estudanteId: string
   nome: string
   aulasConcluidas: number
@@ -36,7 +36,13 @@ export function RelatorioProgresso({ cursoId }: { cursoId: string }) {
       {carregando && <p role="status">Carregando relatório…</p>}
       {erro && <p role="alert" className="erro">{erro}</p>}
       {estudantes?.length === 0 && <p>Nenhum estudante concluiu uma aula publicada neste curso.</p>}
-      {estudantes && estudantes.length > 0 && (
+      {estudantes && estudantes.length > 0 && <TabelaProgresso estudantes={estudantes} />}
+    </section>
+  )
+}
+
+export function TabelaProgresso({ estudantes }: { estudantes: ProgressoEstudante[] }) {
+  return (
         <table aria-label="Progresso dos estudantes">
           <thead>
             <tr>
@@ -57,7 +63,5 @@ export function RelatorioProgresso({ cursoId }: { cursoId: string }) {
             ))}
           </tbody>
         </table>
-      )}
-    </section>
   )
 }

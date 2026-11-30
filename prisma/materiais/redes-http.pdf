@@ -1,0 +1,91 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 5 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 7 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 1054 >>
+stream
+0.1 0.2 0.32 rg
+BT /F1 11 Tf 46 797 Td (EduQuest / AP2) Tj ET
+BT /F1 21 Tf 46 764 Td (Redes e HTTP) Tj ET
+BT /F1 11 Tf 15 TL 46 722 Td
+(Conceitos e objetivos) Tj T*
+() Tj T*
+(DNS, conexão e HTTPS) Tj T*
+(O navegador usa DNS para resolver o nome de um host. Em HTTPS há autenticação do) Tj T*
+(servidor e proteção do tráfego com TLS. Em HTTP/1.1 e HTTP/2, a conexão costuma) Tj T*
+(usar TCP; HTTP/3 usa QUIC sobre UDP.) Tj T*
+() Tj T*
+(Métodos, respostas e cache) Tj T*
+(Uma requisição HTTP envia método, caminho e cabeçalhos. GET solicita uma) Tj T*
+(representação e POST envia dados para processamento. 404 indica que o recurso não) Tj T*
+(foi encontrado. Com ETag, uma requisição condicional pode receber 304 quando a) Tj T*
+(representação continua igual.) Tj T*
+() Tj T*
+(Prática guiada) Tj T*
+(Desenhe o caminho de uma requisição para um servidor local. Anote host, porta e) Tj T*
+(caminho. Compare uma resposta 200 com a de um caminho inexistente e identifique) Tj T*
+(Content-Type e o código de status.) Tj T*
+ET
+BT /F1 10 Tf 46 46 Td (1 / 2) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 7 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 1003 >>
+stream
+0.1 0.2 0.32 rg
+BT /F1 11 Tf 46 797 Td (EduQuest / AP2) Tj ET
+BT /F1 21 Tf 46 764 Td (Redes e HTTP) Tj ET
+BT /F1 11 Tf 15 TL 46 722 Td
+(Exemplo para executar e conferir) Tj T*
+() Tj T*
+(Em um projeto com servidor local, escolha uma rota existente e outra inexistente.) Tj T*
+() Tj T*
+(Execute curl -i http://localhost:3000/api/v1/health e observe linha de status,) Tj T*
+(cabeçalhos e corpo.) Tj T*
+() Tj T*
+(Repita com /api/v1/recurso-inexistente. Compare os códigos e registre o) Tj T*
+(Content-Type.) Tj T*
+() Tj T*
+(O número da porta identifica a aplicação no host. O caminho identifica o recurso) Tj T*
+(naquela aplicação.) Tj T*
+() Tj T*
+(Se a resposta trouxer um ETag, envie o mesmo valor em If-None-Match numa segunda) Tj T*
+(requisição GET.) Tj T*
+() Tj T*
+(Resultado esperado para um recurso estável com cache condicional: 304 e corpo) Tj T*
+(vazio.) Tj T*
+() Tj T*
+(Autoavaliação) Tj T*
+(Explique o resultado esperado antes de executar o exemplo.) Tj T*
+ET
+BT /F1 10 Tf 46 46 Td (2 / 2) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000247 00000 n 
+0000001353 00000 n 
+0000001479 00000 n 
+0000002534 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+2631
+%%EOF
