@@ -1,0 +1,251 @@
+[
+  {
+    "slug": "sql-postgresql",
+    "titulo": "SQL e PostgreSQL",
+    "modulo": "Consultas sobre dados relacionais",
+    "aulas": [
+      [
+        "Tabelas, chaves e filtros",
+        "Imagine uma biblioteca com tabelas livro e emprestimo. Uma chave primária distingue cada linha. Uma chave estrangeira guarda a referência a outra tabela. SELECT escolhe colunas e WHERE restringe as linhas. Use IS NULL para localizar empréstimos sem devolução."
+      ],
+      [
+        "Junções e agregações",
+        "Use LEFT JOIN para preservar livros ainda sem empréstimo. COUNT(emprestimo.id) retorna zero para livros sem correspondência. Agrupe por livro.id antes de ordenar por total. HAVING filtra grupos depois da agregação."
+      ]
+    ],
+    "exercicio": "Crie um catálogo com três livros. Registre dois empréstimos para um deles e um para outro. Liste todos os livros e confira as contagens 2, 1 e 0. Depois, filtre os grupos com mais de um empréstimo.",
+    "exercicios": [
+      {
+        "enunciado": "Qual combinação mantém os livros que ainda não foram emprestados?",
+        "alternativas": [
+          "LEFT JOIN a partir de livro",
+          "INNER JOIN com emprestimo",
+          "Filtro obrigatório pela chave de emprestimo"
+        ],
+        "correta": 0
+      },
+      {
+        "enunciado": "Como consultar linhas sem data de devolução?",
+        "alternativas": [
+          "devolvido_em = NULL",
+          "devolvido_em IS NULL",
+          "devolvido_em != NULL"
+        ],
+        "correta": 1
+      }
+    ],
+    "avaliacao": [
+      {
+        "enunciado": "Qual restrição garante uma referência válida ao livro?",
+        "alternativas": [
+          "ORDER BY",
+          "Chave estrangeira",
+          "HAVING"
+        ],
+        "correta": 1
+      },
+      {
+        "enunciado": "Qual parte limita linhas antes do agrupamento?",
+        "alternativas": [
+          "WHERE",
+          "HAVING",
+          "GROUP BY"
+        ],
+        "correta": 0
+      },
+      {
+        "enunciado": "Como incluir livros sem empréstimos no resultado?",
+        "alternativas": [
+          "INNER JOIN",
+          "GROUP BY apenas",
+          "LEFT JOIN a partir de livro"
+        ],
+        "correta": 2
+      },
+      {
+        "enunciado": "O que conta apenas empréstimos reais após uma junção externa?",
+        "alternativas": [
+          "COUNT(emprestimo.id)",
+          "COUNT(*)",
+          "MAX(livro.id)"
+        ],
+        "correta": 0
+      },
+      {
+        "enunciado": "Qual cláusula seleciona grupos com total maior que um?",
+        "alternativas": [
+          "SELECT",
+          "HAVING",
+          "ORDER BY"
+        ],
+        "correta": 1
+      }
+    ]
+  },
+  {
+    "slug": "java-orientacao-objetos",
+    "titulo": "Java e orientação a objetos",
+    "modulo": "Objetos com estado e comportamento",
+    "aulas": [
+      [
+        "Classes, objetos e invariantes",
+        "Uma classe descreve estado e comportamento. Uma instância tem seus próprios valores. Uma Conta pode manter saldo privado e expor depositar, que rejeita valores inválidos. O construtor inicializa cada objeto em estado válido."
+      ],
+      [
+        "Composição e interfaces",
+        "Um Pedido pode conter itens sem herdar de Item. Uma interface CalculadoraDeFrete define o contrato de cálculo e permite trocar implementações. Teste o pedido com uma calculadora que devolve um valor previsível."
+      ]
+    ],
+    "exercicio": "Modele um pedido com dois itens e frete fixo. Calcule o total, importe a lógica em um teste e verifique que a adição de quantidade zero é rejeitada. Troque o frete por uma implementação gratuita.",
+    "exercicios": [
+      {
+        "enunciado": "Como impedir que qualquer parte do programa atribua diretamente ao saldo?",
+        "alternativas": [
+          "Declarar saldo public",
+          "Declarar saldo private e alterar por métodos",
+          "Declarar a conta como interface"
+        ],
+        "correta": 1
+      },
+      {
+        "enunciado": "Como representar que um Pedido contém Itens?",
+        "alternativas": [
+          "Pedido estende Item",
+          "Item estende Pedido",
+          "Pedido guarda uma coleção de itens"
+        ],
+        "correta": 2
+      }
+    ],
+    "avaliacao": [
+      {
+        "enunciado": "Qual estrutura define o estado inicial da instância?",
+        "alternativas": [
+          "Construtor",
+          "Pacote",
+          "Importação"
+        ],
+        "correta": 0
+      },
+      {
+        "enunciado": "Qual modificador protege um campo do acesso direto externo?",
+        "alternativas": [
+          "public",
+          "private",
+          "static"
+        ],
+        "correta": 1
+      },
+      {
+        "enunciado": "Qual relacionamento representa um pedido com itens?",
+        "alternativas": [
+          "Herança de Item",
+          "Composição",
+          "Conversão de tipo"
+        ],
+        "correta": 1
+      },
+      {
+        "enunciado": "Qual recurso permite fornecer uma política de frete alternativa pelo mesmo contrato?",
+        "alternativas": [
+          "Interface",
+          "Variável global",
+          "Conversão para texto"
+        ],
+        "correta": 0
+      },
+      {
+        "enunciado": "Qual teste verifica que o objeto protege seu estado?",
+        "alternativas": [
+          "Conferir a ordem dos imports",
+          "Repetir o nome da classe",
+          "Exigir que um depósito negativo seja rejeitado"
+        ],
+        "correta": 2
+      }
+    ]
+  },
+  {
+    "slug": "redes-http",
+    "titulo": "Redes e HTTP",
+    "modulo": "Da resolução de nomes à resposta HTTP",
+    "aulas": [
+      [
+        "DNS, conexão e HTTPS",
+        "O navegador usa DNS para resolver o nome de um host. Em HTTPS há autenticação do servidor e proteção do tráfego com TLS. Em HTTP/1.1 e HTTP/2, a conexão costuma usar TCP; HTTP/3 usa QUIC sobre UDP."
+      ],
+      [
+        "Métodos, respostas e cache",
+        "Uma requisição HTTP envia método, caminho e cabeçalhos. GET solicita uma representação e POST envia dados para processamento. 404 indica que o recurso não foi encontrado. Com ETag, uma requisição condicional pode receber 304 quando a representação continua igual."
+      ]
+    ],
+    "exercicio": "Desenhe o caminho de uma requisição para um servidor local. Anote host, porta e caminho. Compare uma resposta 200 com a de um caminho inexistente e identifique Content-Type e o código de status.",
+    "exercicios": [
+      {
+        "enunciado": "Que mecanismo resolve o nome de um host?",
+        "alternativas": [
+          "DNS",
+          "ETag",
+          "JSON"
+        ],
+        "correta": 0
+      },
+      {
+        "enunciado": "Se a representação ainda corresponde ao ETag enviado pelo cliente, qual resposta pode indicar que ela não mudou?",
+        "alternativas": [
+          "201",
+          "304",
+          "404"
+        ],
+        "correta": 1
+      }
+    ],
+    "avaliacao": [
+      {
+        "enunciado": "Qual tecnologia protege a comunicação HTTPS?",
+        "alternativas": [
+          "DNS",
+          "HTML",
+          "TLS"
+        ],
+        "correta": 2
+      },
+      {
+        "enunciado": "Qual protocolo transporta HTTP/3?",
+        "alternativas": [
+          "QUIC sobre UDP",
+          "FTP",
+          "TCP sem TLS"
+        ],
+        "correta": 0
+      },
+      {
+        "enunciado": "Que método busca uma representação sem solicitar alteração?",
+        "alternativas": [
+          "POST",
+          "GET",
+          "DELETE"
+        ],
+        "correta": 1
+      },
+      {
+        "enunciado": "Qual status representa um caminho não encontrado?",
+        "alternativas": [
+          "304",
+          "404",
+          "503"
+        ],
+        "correta": 1
+      },
+      {
+        "enunciado": "Qual cabeçalho declara o tipo do conteúdo da resposta?",
+        "alternativas": [
+          "Content-Type",
+          "Host",
+          "If-None-Match"
+        ],
+        "correta": 0
+      }
+    ]
+  }
+]
