@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import { exigirPapel, exigirSessao } from '../middlewares/sessao'
-import { criarTurma, listarTurmas, matricularEstudante, relatorioDaTurma } from '../servicos/turmas'
+import { criarTurma, desempenhoDaTurma, indicadoresDaTurma, listarTurmas, matricularEstudante, relatorioDaTurma } from '../servicos/turmas'
 
 export const rotasTurmas = Router()
 
@@ -21,4 +21,12 @@ rotasTurmas.post('/turmas/:id/matriculas', async (req, res) => {
 
 rotasTurmas.get('/turmas/:id/relatorio-progresso', async (req, res) => {
   res.json(await relatorioDaTurma(req.usuario!, req.params.id))
+})
+
+rotasTurmas.get('/turmas/:id/indicadores', async (req, res) => {
+  res.json(await indicadoresDaTurma(req.usuario!, req.params.id))
+})
+
+rotasTurmas.get('/turmas/:id/avaliacoes/:avaliacaoId/desempenho', async (req, res) => {
+  res.json(await desempenhoDaTurma(req.usuario!, req.params.id, req.params.avaliacaoId))
 })

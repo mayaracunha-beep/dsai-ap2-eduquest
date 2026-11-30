@@ -177,6 +177,40 @@ function dentroDaJanela(avaliacao: { abre_em: Date; fecha_em: Date }, agora = ne
 
 export async function desempenhoPorQuestao(usuario: UsuarioSessao, id: unknown) {
   const avaliacao = await avaliacaoParaAlteracao(id, usuario)
+  const linhas = await calcularDesempenho(avaliacao)
+  return linhas.map(({ tema: _tema, ...questao }) => questao)
+}
+
+export async function desempenhoNaTurma(
+  usuario: UsuarioSessao, id: unknown, turma: { id: string; curso_id: string }
+) {
+  const avaliacao = await buscarAvaliacao(id)
+  if (!avaliacao || avaliacao.curso_id !== turma.curso_id) throw erroNaoEncontrado('Avaliação não encontrada')
+  exigirAutoria(avaliacao.curso.dono_id, usuario)
+  const questoes = await calcularDesempenho(avaliacao, turma.id)
+  const somas = new Map<string | null, { corrigidas: number; acertos: number }>()
+  for (const { tema, corrigidas, acertos } of questoes) {
+    const total = somas.get(tema) ?? { corrigidas: 0, acertos: 0 }
+    somas.set(tema, { corrigidas: total.corrigidas + corrigidas, acertos: total.acertos + acertos })
+  }
+  const temas = Array.from(somas, ([tema, { corrigidas, acertos }]) => ({
+    tema, corrigidas, acertos, percentual: percentualDeAcertos(corrigidas, acertos),
+  }))
+  return { questoes, temas }
+}
+
+function percentualDeAcertos(corrigidas: number, acertos: number) {
+  return corrigidas ? Math.round(100 * acertos / corrigidas) : 0
+}
+
+async function calcularDesempenho(avaliacao: AvaliacaoCompleta, turmaId?: string) {
+  const matriculados = turmaId ? Prisma.sql`
+    AND EXISTS (
+      SELECT 1 FROM matricula
+      JOIN usuario ON usuario.id = matricula.estudante_id
+      WHERE matricula.turma_id = ${turmaId}::uuid
+        AND matricula.estudante_id = tentativa.usuario_id AND usuario.papel = 'estudante'
+    )` : Prisma.empty
   const contagens = await prisma.$queryRaw<{
     questao_id: string
     corrigidas: number
@@ -193,17 +227,19 @@ export async function desempenhoPorQuestao(usuario: UsuarioSessao, id: unknown) 
     JOIN avaliacao_questao AS item
       ON item.avaliacao_id = tentativa.avaliacao_id AND item.questao_id = resposta.questao_id
     WHERE tentativa.avaliacao_id = ${avaliacao.id}::uuid AND resposta.pontos IS NOT NULL
+    ${matriculados}
     GROUP BY resposta.questao_id
   `
   const porQuestao = new Map(contagens.map((linha) => [linha.questao_id, linha]))
-  return avaliacao.questoes.map(({ questao }) => {
+  return avaliacao.questoes.map(({ questao, tema_simulado }) => {
     const { corrigidas = 0, acertos = 0 } = porQuestao.get(questao.id) ?? {}
     return {
       questaoId: questao.id,
       enunciado: questao.enunciado,
+      tema: tema_simulado ?? questao.tema,
       corrigidas,
       acertos,
-      percentual: corrigidas ? Math.round(100 * acertos / corrigidas) : 0,
+      percentual: percentualDeAcertos(corrigidas, acertos),
     }
   })
 }
