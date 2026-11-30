@@ -1,0 +1,96 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 5 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 7 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 1043 >>
+stream
+0.1 0.2 0.32 rg
+BT /F1 11 Tf 46 797 Td (EduQuest / AP2) Tj ET
+BT /F1 21 Tf 46 764 Td (Java e orientação a objetos) Tj ET
+BT /F1 11 Tf 15 TL 46 722 Td
+(Conceitos e objetivos) Tj T*
+() Tj T*
+(Classes, objetos e invariantes) Tj T*
+(Uma classe descreve estado e comportamento. Uma instância tem seus próprios) Tj T*
+(valores. Uma Conta pode manter saldo privado e expor depositar, que rejeita) Tj T*
+(valores inválidos. O construtor inicializa cada objeto em estado válido.) Tj T*
+() Tj T*
+(Composição e interfaces) Tj T*
+(Um Pedido pode conter itens sem herdar de Item. Uma interface CalculadoraDeFrete) Tj T*
+(define o contrato de cálculo e permite trocar implementações. Teste o pedido com) Tj T*
+(uma calculadora que devolve um valor previsível.) Tj T*
+() Tj T*
+(Prática guiada) Tj T*
+(Modele um pedido com dois itens e frete fixo. Calcule o total, importe a lógica) Tj T*
+(em um teste e verifique que a adição de quantidade zero é rejeitada. Troque o) Tj T*
+(frete por uma implementação gratuita.) Tj T*
+ET
+BT /F1 10 Tf 46 46 Td (1 / 2) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 7 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 979 >>
+stream
+0.1 0.2 0.32 rg
+BT /F1 11 Tf 46 797 Td (EduQuest / AP2) Tj ET
+BT /F1 21 Tf 46 764 Td (Java e orientação a objetos) Tj ET
+BT /F1 11 Tf 15 TL 46 722 Td
+(Exemplo para executar e conferir) Tj T*
+() Tj T*
+(interface Frete { int emCentavos\(\); }) Tj T*
+() Tj T*
+(class Pedido {) Tj T*
+() Tj T*
+(private final Frete frete;) Tj T*
+() Tj T*
+(Pedido\(Frete frete\) { this.frete = frete; }) Tj T*
+() Tj T*
+(int total\(int itensEmCentavos\) {) Tj T*
+() Tj T*
+(if \(itensEmCentavos < 0\) throw new IllegalArgumentException\(\);) Tj T*
+() Tj T*
+(return itensEmCentavos + frete.emCentavos\(\);) Tj T*
+() Tj T*
+(}) Tj T*
+() Tj T*
+(}) Tj T*
+() Tj T*
+(Experimente new Pedido\(\(\) -> 500\).total\(2200\). O valor esperado é 2700 centavos.) Tj T*
+() Tj T*
+(Desafio: teste frete gratuito e um total negativo. Explique qual regra o método) Tj T*
+(protege.) Tj T*
+() Tj T*
+(Autoavaliação) Tj T*
+(Explique o resultado esperado antes de executar o exemplo.) Tj T*
+ET
+BT /F1 10 Tf 46 46 Td (2 / 2) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000247 00000 n 
+0000001342 00000 n 
+0000001468 00000 n 
+0000002498 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+2595
+%%EOF

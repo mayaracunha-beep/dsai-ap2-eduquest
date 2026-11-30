@@ -300,7 +300,7 @@ async function progressoDoCurso(
   }
 }
 
-export async function relatorioProgressoDoCurso(usuario: UsuarioSessao, id: unknown) {
+export async function exigirProfessorDonoDoCurso(usuario: UsuarioSessao, id: unknown) {
   if (usuario.papel !== 'professor') throw erroProibido('Acesso restrito ao professor dono do curso')
   if (typeof id !== 'string' || !uuidValido.test(id)) throw erroNaoEncontrado('Curso nao encontrado')
   const curso = await prisma.curso.findUnique({
@@ -309,17 +309,34 @@ export async function relatorioProgressoDoCurso(usuario: UsuarioSessao, id: unkn
   })
   if (!curso) throw erroNaoEncontrado('Curso nao encontrado')
   if (curso.dono_id !== usuario.id) throw erroProibido('Acesso restrito ao professor dono do curso')
+  return id
+}
 
+export async function relatorioProgressoDoCurso(usuario: UsuarioSessao, id: unknown) {
+  return calcularRelatorioProgresso(await exigirProfessorDonoDoCurso(usuario, id))
+}
+
+export async function calcularRelatorioProgresso(cursoId: string, turmaId?: string) {
+  const filtroEstudante: Prisma.UsuarioWhereInput = {
+    papel: 'estudante',
+    ...(turmaId && { matriculas: { some: { turma_id: turmaId } } }),
+  }
+  const matriculados = turmaId ? await prisma.usuario.findMany({
+    where: filtroEstudante,
+    select: { id: true, nome: true },
+  }) : []
   const aulas = await prisma.aula.findMany({
-    where: { publicado: true, modulo: { curso_id: id, publicado: true } },
+    where: { publicado: true, modulo: { curso_id: cursoId, publicado: true } },
     select: {
       conclusoes: {
-        where: { usuario: { papel: 'estudante' } },
+        where: { usuario: filtroEstudante },
         select: { usuario: { select: { id: true, nome: true } } },
       },
     },
   })
-  const porEstudante = new Map<string, { nome: string; aulasConcluidas: number }>()
+  const porEstudante = new Map(matriculados.map((estudante) => [
+    estudante.id, { nome: estudante.nome ?? 'Estudante sem nome', aulasConcluidas: 0 },
+  ]))
   for (const aula of aulas) {
     for (const { usuario: estudante } of aula.conclusoes) {
       const linha = porEstudante.get(estudante.id)

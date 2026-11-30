@@ -2,21 +2,49 @@ import 'dotenv/config'
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import type { Prisma } from '@prisma/client'
 import { prisma } from '../src/server/prisma'
 import { avaliacoesTecnologia } from './avaliacoes-tecnologia'
 import cursos from './cursos-tecnologia.json'
+import fundamentos from './cursos-fundamentos.json'
+
+const catalogo = [
+  ...cursos.map((curso) => ({ ...curso, avaliacao: avaliacoesTecnologia[curso.slug], exercicios: [] })),
+  ...fundamentos,
+]
 
 function idDoCatalogo(chave: string): string {
   const hex = createHash('sha256').update(`eduquest:cursos-tecnologia:${chave}`).digest('hex')
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-8${hex.slice(13, 16)}-8${hex.slice(17, 20)}-${hex.slice(20, 32)}`
 }
 
-async function importar(email: string | undefined) {
+async function criarQuestao(
+  tx: Prisma.TransactionClient, moduloId: string, chave: string,
+  questao: { enunciado: string; alternativas: string[]; correta: number }, publicado: boolean
+) {
+  const id = idDoCatalogo(chave)
+  await tx.questao.create({
+    data: {
+      id, modulo_id: moduloId, tipo: 'multipla_escolha', enunciado: questao.enunciado, publicado,
+      alternativas: {
+        create: questao.alternativas.map((texto, indice) => ({
+          id: idDoCatalogo(`${id}:alternativa:${indice + 1}`),
+          texto,
+          posicao: indice,
+          correta: indice === questao.correta,
+        })),
+      },
+    },
+  })
+  return id
+}
+
+export async function importarCursosTecnologia(email: string | undefined) {
   if (!email?.trim()) throw new Error('Informe o e-mail de um professor existente.')
   const professor = await prisma.usuario.findUnique({ where: { email: email.trim().toLowerCase() } })
   if (professor?.papel !== 'professor') throw new Error('Conta de professor não encontrada.')
 
-  const materiais = await Promise.all(cursos.map(async (curso) => {
+  const materiais = await Promise.all(catalogo.map(async (curso) => {
     const nome = `${curso.slug}.pdf`
     return { ...curso, nome, pdf: await readFile(join(__dirname, 'materiais', nome)) }
   }))
@@ -26,6 +54,7 @@ async function importar(email: string | undefined) {
     const avaliacoes: string[] = []
     for (const curso of materiais) {
       const cursoId = idDoCatalogo(curso.slug)
+      const moduloId = idDoCatalogo(`${curso.slug}:modulo`)
       const arquivoId = idDoCatalogo(`${curso.slug}:pdf`)
       const insercao = await tx.curso.createMany({
         data: { id: cursoId, titulo: curso.titulo, publicado: true, dono_id: professor.id },
@@ -35,7 +64,7 @@ async function importar(email: string | undefined) {
       if (insercao.count > 0) {
         await tx.modulo.create({
           data: {
-            id: idDoCatalogo(`${curso.slug}:modulo`),
+            id: moduloId,
             curso_id: cursoId,
             titulo: curso.modulo,
             publicado: true,
@@ -72,6 +101,9 @@ async function importar(email: string | undefined) {
             },
           },
         })
+        for (const [posicao, questao] of curso.exercicios.entries()) {
+          await criarQuestao(tx, moduloId, `${curso.slug}:exercicio:${posicao + 1}`, questao, true)
+        }
         criados.push(curso.titulo)
       } else {
         // Completa apenas o bloco legado criado pelo importador com referência sem metadados.
@@ -108,26 +140,10 @@ async function importar(email: string | undefined) {
       })
       if (avaliacao.count === 0) continue
 
-      const questoes = avaliacoesTecnologia[curso.slug]
-      for (const [posicao, questao] of questoes.entries()) {
-        const questaoId = idDoCatalogo(`${curso.slug}:avaliacao-final:${posicao + 1}`)
-        await tx.questao.create({
-          data: {
-            id: questaoId,
-            modulo_id: idDoCatalogo(`${curso.slug}:modulo`),
-            tipo: 'multipla_escolha',
-            enunciado: questao.enunciado,
-            publicado: true,
-            alternativas: {
-              create: questao.alternativas.map((texto, indice) => ({
-                id: idDoCatalogo(`${questaoId}:alternativa:${indice + 1}`),
-                texto,
-                posicao: indice,
-                correta: indice === questao.correta,
-              })),
-            },
-          },
-        })
+      for (const [posicao, questao] of curso.avaliacao.entries()) {
+        const questaoId = await criarQuestao(
+          tx, moduloId, `${curso.slug}:avaliacao-final:${posicao + 1}`, questao, curso.exercicios.length === 0
+        )
         await tx.avaliacaoQuestao.create({
           data: { avaliacao_id: avaliacaoId, questao_id: questaoId, peso: 1, posicao },
         })
@@ -138,13 +154,15 @@ async function importar(email: string | undefined) {
   })
 }
 
-importar(process.argv[2])
-  .then(({ criados, avaliacoes }) => {
-    console.log(criados.length > 0 ? `Cursos importados: ${criados.join(', ')}` : 'Os cursos já existem.')
-    console.log(avaliacoes.length > 0 ? `Avaliações finais adicionadas: ${avaliacoes.join(', ')}` : 'As avaliações finais já existem.')
-  })
-  .catch((erro: unknown) => {
-    console.error(erro)
-    process.exitCode = 1
-  })
-  .finally(() => prisma.$disconnect())
+if (require.main === module) {
+  importarCursosTecnologia(process.argv[2])
+    .then(({ criados, avaliacoes }) => {
+      console.log(criados.length > 0 ? `Cursos importados: ${criados.join(', ')}` : 'Os cursos já existem.')
+      console.log(avaliacoes.length > 0 ? `Avaliações finais adicionadas: ${avaliacoes.join(', ')}` : 'As avaliações finais já existem.')
+    })
+    .catch((erro: unknown) => {
+      console.error(erro)
+      process.exitCode = 1
+    })
+    .finally(() => prisma.$disconnect())
+}

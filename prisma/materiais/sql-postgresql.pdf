@@ -1,0 +1,90 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 5 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 7 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 1075 >>
+stream
+0.1 0.2 0.32 rg
+BT /F1 11 Tf 46 797 Td (EduQuest / AP2) Tj ET
+BT /F1 21 Tf 46 764 Td (SQL e PostgreSQL) Tj ET
+BT /F1 11 Tf 15 TL 46 722 Td
+(Conceitos e objetivos) Tj T*
+() Tj T*
+(Tabelas, chaves e filtros) Tj T*
+(Imagine uma biblioteca com tabelas livro e emprestimo. Uma chave primária) Tj T*
+(distingue cada linha. Uma chave estrangeira guarda a referência a outra tabela.) Tj T*
+(SELECT escolhe colunas e WHERE restringe as linhas. Use IS NULL para localizar) Tj T*
+(empréstimos sem devolução.) Tj T*
+() Tj T*
+(Junções e agregações) Tj T*
+(Use LEFT JOIN para preservar livros ainda sem empréstimo. COUNT\(emprestimo.id\)) Tj T*
+(retorna zero para livros sem correspondência. Agrupe por livro.id antes de) Tj T*
+(ordenar por total. HAVING filtra grupos depois da agregação.) Tj T*
+() Tj T*
+(Prática guiada) Tj T*
+(Crie um catálogo com três livros. Registre dois empréstimos para um deles e um) Tj T*
+(para outro. Liste todos os livros e confira as contagens 2, 1 e 0. Depois, filtre) Tj T*
+(os grupos com mais de um empréstimo.) Tj T*
+ET
+BT /F1 10 Tf 46 46 Td (1 / 2) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 7 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 1030 >>
+stream
+0.1 0.2 0.32 rg
+BT /F1 11 Tf 46 797 Td (EduQuest / AP2) Tj ET
+BT /F1 21 Tf 46 764 Td (SQL e PostgreSQL) Tj ET
+BT /F1 11 Tf 15 TL 46 722 Td
+(Exemplo para executar e conferir) Tj T*
+() Tj T*
+(CREATE TABLE livro \(id integer PRIMARY KEY, titulo text NOT NULL\);) Tj T*
+() Tj T*
+(CREATE TABLE emprestimo \(id integer PRIMARY KEY, livro_id integer REFERENCES) Tj T*
+(livro\(id\)\);) Tj T*
+() Tj T*
+(INSERT INTO livro VALUES \(1, 'Atlas'\), \(2, 'Poesia'\), \(3, 'Oficina'\);) Tj T*
+() Tj T*
+(INSERT INTO emprestimo VALUES \(1, 1\), \(2, 1\), \(3, 2\);) Tj T*
+() Tj T*
+(SELECT l.id, COUNT\(e.id\) AS total FROM livro l LEFT JOIN emprestimo e ON) Tj T*
+(e.livro_id = l.id GROUP BY l.id ORDER BY l.id;) Tj T*
+() Tj T*
+(Resultado esperado: \(1, 2\), \(2, 1\), \(3, 0\). Compare COUNT\(e.id\) com COUNT\(*\).) Tj T*
+() Tj T*
+(Desafio: use HAVING COUNT\(e.id\) > 1. Apenas o livro 1 deve aparecer.) Tj T*
+() Tj T*
+(Autoavaliação) Tj T*
+(Explique o resultado esperado antes de executar o exemplo.) Tj T*
+ET
+BT /F1 10 Tf 46 46 Td (2 / 2) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000247 00000 n 
+0000001374 00000 n 
+0000001500 00000 n 
+0000002582 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+2679
+%%EOF

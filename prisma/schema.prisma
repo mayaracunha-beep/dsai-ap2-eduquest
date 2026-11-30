@@ -49,6 +49,7 @@ model Usuario {
   tokens_recuperacao TokenRecuperacao[]
   cursos             Curso[]
   conclusoes         ConclusaoAula[]
+  matriculas         Matricula[]
   tentativas         Tentativa[]
   tentativas_avaliacao TentativaAvaliacao[]
   eventos_xp         EventoXp[]
@@ -146,9 +147,36 @@ model Curso {
   avaliacoes Avaliacao[]
   config_xp  ConfigXpCurso?
   missoes    Missao[]
+  turmas     Turma[]
 
   @@index([dono_id])
   @@map("curso")
+}
+
+model Turma {
+  id        String @id @default(uuid()) @db.Uuid
+  curso_id  String @db.Uuid
+  nome      String @db.VarChar(120)
+  criado_em DateTime @default(now())
+
+  curso      Curso       @relation(fields: [curso_id], references: [id], onDelete: Cascade)
+  matriculas Matricula[]
+
+  @@index([curso_id])
+  @@map("turma")
+}
+
+model Matricula {
+  turma_id     String @db.Uuid
+  estudante_id String @db.Uuid
+  criado_em    DateTime @default(now())
+
+  turma     Turma   @relation(fields: [turma_id], references: [id], onDelete: Cascade)
+  estudante Usuario @relation(fields: [estudante_id], references: [id], onDelete: Cascade)
+
+  @@id([turma_id, estudante_id])
+  @@index([estudante_id])
+  @@map("matricula")
 }
 
 model Modulo {
