@@ -10,11 +10,11 @@ import {
   type XpDaAcao,
 } from '../componentes/AvisoXp'
 import { SecaoXpCurso } from './ConfiguracaoXp'
+import { SimuladosCurso } from './SimuladosCurso'
 import { QuestoesModulo } from './Questoes'
 import { AvaliacaoDetalhe } from './Avaliacoes'
 import { CertificadoCurso } from './CertificadoCurso'
 import { RelatorioProgresso } from './RelatorioProgresso'
-import { SimuladosCurso } from './SimuladosCurso'
 
 interface ResumoCurso {
   id: string
