@@ -37,6 +37,7 @@ export interface AvaliacaoLida {
   abreEm: string
   fechaEm: string
   publicado: boolean
+  simulado?: true
   questoes?: { questao: QuestaoLida; peso: number }[]
 }
 
@@ -218,6 +219,7 @@ function montarAvaliacao(avaliacao: AvaliacaoCompleta, usuario: UsuarioSessao, c
     abreEm: avaliacao.abre_em.toISOString(),
     fechaEm: avaliacao.fecha_em.toISOString(),
     publicado: avaliacao.publicado,
+    ...(avaliacao.simulado && { simulado: true as const }),
   }
   if (comQuestoes && (autor || dentroDaJanela(avaliacao))) {
     lida.questoes = avaliacao.questoes.map((item) => ({
@@ -229,7 +231,7 @@ function montarAvaliacao(avaliacao: AvaliacaoCompleta, usuario: UsuarioSessao, c
 }
 
 // F3-07
-export async function criarAvaliacao(usuario: UsuarioSessao, cursoId: unknown, corpo: unknown) {
+export async function criarAvaliacao(usuario: UsuarioSessao, cursoId: unknown, corpo: unknown, simulado = false) {
   const curso =
     typeof cursoId === 'string' && uuidValido.test(cursoId)
       ? await prisma.curso.findUnique({ where: { id: cursoId } })
@@ -248,6 +250,17 @@ export async function criarAvaliacao(usuario: UsuarioSessao, cursoId: unknown, c
   const fecha = instanteValido(entrada.fechaEm, 'fechaEm')
   janelaValida(abre, fecha)
   const itens = await composicaoValida(curso.id, entrada.questoes)
+  const temas = new Map<string, string>()
+  if (simulado) {
+    const classificadas = await prisma.questao.findMany({
+      where: { id: { in: itens.map((item) => item.questaoId) }, tipo: { not: 'dissertativa' }, dificuldade: { not: null } },
+      select: { id: true, tema: true },
+    })
+    for (const questao of classificadas) {
+      if (questao.tema) temas.set(questao.id, questao.tema)
+    }
+    if (temas.size !== itens.length) throw erroValidacao('Selecione somente questões objetivas classificadas')
+  }
 
   const id = randomUUID()
   await prisma.$transaction([
@@ -259,10 +272,13 @@ export async function criarAvaliacao(usuario: UsuarioSessao, cursoId: unknown, c
         tentativas_max: tentativasMax,
         abre_em: abre,
         fecha_em: fecha,
-        publicado: false,
+        publicado: simulado,
+        simulado,
       },
     }),
-    prisma.avaliacaoQuestao.createMany({ data: dadosComposicao(id, itens) }),
+    prisma.avaliacaoQuestao.createMany({
+      data: dadosComposicao(id, itens).map((item) => ({ ...item, tema_simulado: temas.get(item.questao_id) })),
+    }),
   ])
   return { avaliacaoId: id }
 }
@@ -296,6 +312,7 @@ export async function editarAvaliacao(usuario: UsuarioSessao, id: unknown, corpo
 
   // D5-d: composição congelada após a primeira tentativa (409 antes da validação do corpo)
   if ('questoes' in entrada) {
+    if (avaliacao.simulado) throw erroConflito('A composição de um simulado é fixa')
     const tentativas = await prisma.tentativaAvaliacao.count({ where: { avaliacao_id: avaliacao.id } })
     if (tentativas > 0) throw erroConflito('composicao bloqueada: a avaliacao ja tem tentativas')
   }
@@ -434,6 +451,22 @@ export async function realizarAvaliacao(usuario: UsuarioSessao, id: unknown, cor
 }
 
 // F3-13 — R-A10: resultado = maior nota entre as tentativas corrigidas
+async function revisarTemas(avaliacao: AvaliacaoCompleta, tentativaId: string | undefined) {
+  if (!tentativaId) return []
+  const erros = await prisma.respostaAvaliacao.findMany({
+    where: { tentativa_id: tentativaId, acerto: false },
+    select: { questao_id: true },
+  })
+  const temas = new Map(avaliacao.questoes.map((item) => [item.questao_id, item.tema_simulado]))
+  const porTema = new Map<string, number>()
+  for (const erro of erros) {
+    const tema = temas.get(erro.questao_id)
+    if (tema) porTema.set(tema, (porTema.get(tema) ?? 0) + 1)
+  }
+  return Array.from(porTema, ([tema, erros]) => ({ tema, erros }))
+    .sort((a, b) => b.erros - a.erros || a.tema.localeCompare(b.tema, 'pt-BR'))
+}
+
 export async function resultadoDoEstudante(usuario: UsuarioSessao, id: unknown) {
   const avaliacao = await avaliacaoVisivelPara(id, usuario)
   const tentativas = await prisma.tentativaAvaliacao.findMany({
@@ -443,6 +476,7 @@ export async function resultadoDoEstudante(usuario: UsuarioSessao, id: unknown) 
   const notas = tentativas.flatMap((tentativa) =>
     tentativa.status === 'corrigida' && tentativa.nota ? [tentativa.nota.toNumber()] : []
   )
+  const ultimaCorrigida = tentativas.filter((tentativa) => tentativa.status === 'corrigida').at(-1)
   return {
     tentativas: tentativas.map((tentativa) => ({
       id: tentativa.id,
@@ -452,6 +486,7 @@ export async function resultadoDoEstudante(usuario: UsuarioSessao, id: unknown) 
     })),
     tentativasRestantes: Math.max(0, avaliacao.tentativas_max - tentativas.length),
     resultado: notas.length > 0 ? Math.max(...notas) : null,
+    ...(avaliacao.simulado && { revisao: await revisarTemas(avaliacao, ultimaCorrigida?.id) }),
   }
 }
 

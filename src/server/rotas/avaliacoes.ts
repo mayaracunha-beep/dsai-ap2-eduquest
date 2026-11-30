@@ -1,5 +1,6 @@
 import { Router } from 'express'
 import { exigirPapel, exigirSessao } from '../middlewares/sessao'
+import { bancoDoSimulado, classificarQuestao, montarSimulado } from '../servicos/simulados'
 import {
   corrigirDissertativa,
   criarAvaliacao,
@@ -15,6 +16,20 @@ import {
 
 // Contratos F3-07–F3-15 (SPEC/2026-10-01-avaliacoes.md §6)
 export const rotasAvaliacoes = Router()
+
+rotasAvaliacoes.get('/cursos/:id/banco-simulado', exigirSessao, exigirPapel('professor'), async (req, res) => {
+  res.json(await bancoDoSimulado(req.usuario!, req.params.id))
+})
+
+rotasAvaliacoes.put('/cursos/:id/banco-simulado/:questaoId', exigirSessao, exigirPapel('professor'), async (req, res) => {
+  res.json(await classificarQuestao(
+    req.usuario!, req.params.id, req.params.questaoId, req.body?.tema, req.body?.dificuldade
+  ))
+})
+
+rotasAvaliacoes.post('/cursos/:id/simulados', exigirSessao, exigirPapel('professor'), async (req, res) => {
+  res.status(201).json(await montarSimulado(req.usuario!, req.params.id, req.body ?? {}))
+})
 
 rotasAvaliacoes.post('/cursos/:id/avaliacoes', exigirSessao, async (req, res) => {
   const avaliacao = await criarAvaliacao(req.usuario!, req.params.id, req.body)

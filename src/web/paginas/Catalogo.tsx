@@ -14,6 +14,7 @@ import { QuestoesModulo } from './Questoes'
 import { AvaliacaoDetalhe } from './Avaliacoes'
 import { CertificadoCurso } from './CertificadoCurso'
 import { RelatorioProgresso } from './RelatorioProgresso'
+import { SimuladosCurso } from './SimuladosCurso'
 
 interface ResumoCurso {
   id: string
@@ -700,6 +701,9 @@ function DetalheCurso({ sessao, cursoId, aoVoltar }: PropsCurso) {
 
       <section>
         <h2>Avaliações</h2>
+        {sessao.papel === 'professor' && curso.donoId === sessao.usuarioId && (
+          <SimuladosCurso key={`simulados-${cursoId}`} cursoId={cursoId} aoCriar={carregar} />
+        )}
         {!avaliacoes ? (
           <p className="carregando">Carregando avaliações…</p>
         ) : avaliacoes.length === 0 ? (
