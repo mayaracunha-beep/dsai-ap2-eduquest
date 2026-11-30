@@ -10,11 +10,11 @@ export async function carregarSessao(req: Request, _res: Response, next: NextFun
     if (typeof id === 'string' && uuidValido.test(id)) {
       const sessao = await prisma.sessao.findUnique({
         where: { id },
-        include: { usuario: { select: { id: true, papel: true } } },
+        include: { usuario: { select: { id: true, papel: true, suspenso_em: true } } },
       })
-      if (sessao && sessao.revogada_em === null && sessao.expira_em > new Date()) {
+      if (sessao && !sessao.usuario.suspenso_em && sessao.revogada_em === null && sessao.expira_em > new Date()) {
         req.sessao = { id: sessao.id, usuario_id: sessao.usuario_id, expira_em: sessao.expira_em }
-        req.usuario = sessao.usuario
+        req.usuario = { id: sessao.usuario.id, papel: sessao.usuario.papel }
       }
     }
     next()

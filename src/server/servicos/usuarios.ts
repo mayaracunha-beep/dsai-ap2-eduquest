@@ -80,7 +80,7 @@ export async function autenticar(dados: {
     where: { email },
     include: { credencial: true },
   })
-  if (!usuario || !usuario.credencial) return null
+  if (!usuario || !usuario.credencial || usuario.suspenso_em) return null
   const confere = await conferirHash(senha, usuario.credencial.hash_senha)
   if (!confere) return null
   return usuario
