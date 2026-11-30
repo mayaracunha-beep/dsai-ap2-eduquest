@@ -286,6 +286,12 @@ model TokenRecuperacao {
   @@map("token_recuperacao")
 }
 
+enum DificuldadeQuestao {
+  facil
+  media
+  dificil
+}
+
 model Questao {
   id            String      @id @db.Uuid
   modulo_id     String      @db.Uuid
@@ -293,6 +299,8 @@ model Questao {
   enunciado     String      @db.Text
   explicacao    String?     @db.Text
   gabarito      Json?
+  tema          String? @db.VarChar(60)
+  dificuldade   DificuldadeQuestao?
   publicado     Boolean     @default(false)
   criado_em     DateTime    @default(now())
   atualizado_em DateTime    @updatedAt
@@ -347,6 +355,7 @@ model Avaliacao {
   abre_em        DateTime
   fecha_em       DateTime
   publicado      Boolean  @default(false)
+  simulado       Boolean  @default(false)
   criado_em      DateTime @default(now())
   atualizado_em  DateTime @updatedAt
 
@@ -363,6 +372,7 @@ model AvaliacaoQuestao {
   questao_id    String   @db.Uuid
   peso          Decimal  @db.Decimal(7, 2)
   posicao       Int
+  tema_simulado String? @db.VarChar(60)
   criado_em     DateTime @default(now())
   atualizado_em DateTime @updatedAt
 

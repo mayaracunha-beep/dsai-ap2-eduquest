@@ -28,6 +28,49 @@ const sessaoEstudante = {
   expiraEm: new Date(Date.now() + 60_000).toISOString(),
 }
 
+it('combina busca sem caixa ou acento com publicação e autoria e limpa os filtros', async () => {
+  const cursos = [
+    { id: 'sql', titulo: 'Introdução ao SQL', publicado: true, donoId: sessaoProfessor.usuarioId },
+    { id: 'rascunho', titulo: 'SQL para Relatórios', publicado: false, donoId: sessaoProfessor.usuarioId },
+    { id: 'redes', titulo: 'Redes e SQL', publicado: true, donoId: 'outro' },
+  ]
+  vi.stubGlobal('fetch', vi.fn(async (url: unknown) => (
+    String(url) === '/api/v1/cursos' ? respostaJson(cursos) : mockDeSessao(sessaoProfessor)(url)
+  )))
+  render(<App />)
+  fireEvent.click(await screen.findByRole('button', { name: 'Catálogo' }))
+  await screen.findByRole('heading', { name: 'Introdução ao SQL' })
+  const busca = screen.getByRole('searchbox', { name: 'Buscar pelo título' })
+  fireEvent.change(busca, { target: { value: ' SQL   INTRODUCAO ' } })
+  expect(screen.queryByRole('heading', { name: 'Redes e SQL' })).toBeNull()
+  expect(screen.getByRole('heading', { name: 'Introdução ao SQL' })).toBeDefined()
+  fireEvent.change(screen.getByLabelText('Publicação'), { target: { value: 'rascunhos' } })
+  expect(screen.getByText('Nenhum curso corresponde à busca e aos filtros.')).toBeDefined()
+  fireEvent.change(busca, { target: { value: 'sql' } })
+  expect(screen.getByRole('heading', { name: 'SQL para Relatórios' })).toBeDefined()
+  fireEvent.change(screen.getByLabelText('Publicação'), { target: { value: 'publicados' } })
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Meus cursos' }))
+  expect(screen.queryByRole('heading', { name: 'Redes e SQL' })).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Limpar filtros' }))
+  expect(screen.getByRole('heading', { name: 'Redes e SQL' })).toBeDefined()
+  expect(screen.getByRole('heading', { name: 'SQL para Relatórios' })).toBeDefined()
+})
+
+it('oferece ao estudante apenas a busca na lista disponibilizada pela API', async () => {
+  vi.stubGlobal('fetch', vi.fn(async (url: unknown) => (
+    String(url) === '/api/v1/cursos'
+      ? respostaJson([{ id: 'redes', titulo: 'Redes e HTTP', publicado: true, donoId: 'outro' }])
+      : mockDeSessao(sessaoEstudante)(url)
+  )))
+  render(<App />)
+  fireEvent.click(await screen.findByRole('button', { name: 'Catálogo' }))
+  await screen.findByRole('heading', { name: 'Redes e HTTP' })
+  expect(screen.queryByLabelText('Publicação')).toBeNull()
+  expect(screen.queryByRole('checkbox', { name: 'Meus cursos' })).toBeNull()
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'java' } })
+  expect(screen.getByText('Nenhum curso corresponde à busca e aos filtros.')).toBeDefined()
+})
+
 function mockDeSessao(sessao: typeof sessaoProfessor) {
   return async (url: unknown, _init?: { method?: string; body?: string }) => {
     const alvo = String(url)
