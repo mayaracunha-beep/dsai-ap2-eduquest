@@ -130,11 +130,18 @@ function lerBase64(arquivo: File): Promise<string> {
   })
 }
 
+function normalizarBusca(texto: string) {
+  return texto.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-BR')
+}
+
 export function PaginaCatalogo({ sessao }: Props) {
   const [cursos, setCursos] = useState<ResumoCurso[] | null>(null)
   const [erro, setErro] = useState<string | null>(null)
   const [mensagem, setMensagem] = useState<string | null>(null)
   const [tituloNovo, setTituloNovo] = useState('')
+  const [busca, setBusca] = useState('')
+  const [publicacao, setPublicacao] = useState('todas')
+  const [somenteMeus, setSomenteMeus] = useState(false)
   const { cursoAberto } = useLocalizacao()
 
   const carregar = useCallback(async () => {
@@ -169,6 +176,15 @@ export function PaginaCatalogo({ sessao }: Props) {
     return <DetalheCurso sessao={sessao} cursoId={cursoAberto} aoVoltar={voltar} />
   }
 
+  const palavras = normalizarBusca(busca).trim().split(/\s+/).filter(Boolean)
+  const resultados = cursos?.filter((curso) => {
+    const correspondePublicacao = sessao.papel === 'estudante' || publicacao === 'todas'
+      || curso.publicado === (publicacao === 'publicados')
+    const correspondeAutoria = sessao.papel !== 'professor' || !somenteMeus || curso.donoId === sessao.usuarioId
+    const titulo = normalizarBusca(curso.titulo)
+    return correspondePublicacao && correspondeAutoria && palavras.every((palavra) => titulo.includes(palavra))
+  })
+
   return (
     <main className="principal principal-largo">
       <h1 className="titulo-pagina">Catálogo de aprendizagem</h1>
@@ -198,6 +214,30 @@ export function PaginaCatalogo({ sessao }: Props) {
 
       <section>
         <h2>Cursos</h2>
+        <div className="barra-acoes">
+          <label>Buscar pelo título
+            <input type="search" value={busca} onChange={(evento) => setBusca(evento.target.value)} />
+          </label>
+          {sessao.papel !== 'estudante' && (
+            <label>Publicação
+              <select value={publicacao} onChange={(evento) => setPublicacao(evento.target.value)}>
+                <option value="todas">Todos</option>
+                <option value="publicados">Publicados</option>
+                <option value="rascunhos">Rascunhos</option>
+              </select>
+            </label>
+          )}
+          {sessao.papel === 'professor' && (
+            <label><input type="checkbox" checked={somenteMeus} onChange={(evento) => setSomenteMeus(evento.target.checked)} /> Meus cursos</label>
+          )}
+          {(busca || publicacao !== 'todas' || somenteMeus) && (
+            <button type="button" className="botao-secundario" onClick={() => {
+              setBusca('')
+              setPublicacao('todas')
+              setSomenteMeus(false)
+            }}>Limpar filtros</button>
+          )}
+        </div>
         {!cursos ? (
           <div className="skeleton-lista" role="status">
             <span className="skeleton-card" aria-hidden="true" />
@@ -214,9 +254,11 @@ export function PaginaCatalogo({ sessao }: Props) {
                 : 'Assim que um professor publicar cursos, eles aparecem aqui.'}
             </p>
           </div>
+        ) : resultados?.length === 0 ? (
+          <p role="status">Nenhum curso corresponde à busca e aos filtros.</p>
         ) : (
           <ul className="grade-cursos">
-            {cursos.map((curso) => (
+            {resultados?.map((curso) => (
               <li key={curso.id} className="card-curso">
                 <div className="card-curso-topo">
                   <h3>{curso.titulo}</h3>
