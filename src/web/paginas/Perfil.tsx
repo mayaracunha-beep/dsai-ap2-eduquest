@@ -311,6 +311,14 @@ export function PaginaPerfil({ sessao }: Props) {
           </div>
         </div>
 
+        {sessao.papel === 'professor' && perfil.id === sessao.usuarioId && (
+          <section className="atalho-docente" aria-labelledby="atalho-docente-titulo">
+            <h2 id="atalho-docente-titulo">Cursos e turmas</h2>
+            <p>Abra um curso próprio para editar o conteúdo, gerenciar turmas e consultar relatórios.</p>
+            <button type="button" onClick={() => navegarParaVista('catalogo')}>Gerenciar cursos</button>
+          </section>
+        )}
+
         {perfil.id === sessao.usuarioId && (
           <EditorDeAparencia
             perfil={perfil}

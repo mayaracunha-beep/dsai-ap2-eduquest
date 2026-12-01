@@ -121,13 +121,15 @@ export function CertificadoCurso({ cursoId, podeConfigurar }: { cursoId: string;
       {certificado && <>
         <article className="certificado-eduquest" aria-label="Certificado emitido">
           <p className="certificado-marca">EduQuest</p>
-          <div className="certificado-selo" aria-hidden="true">★</div>
           <h3>Certificado de conclusão</h3>
           <p className="certificado-nome">{certificado.estudante}</p>
-          <p>Concluiu o curso</p>
+          <p className="certificado-legenda">Concluiu o curso</p>
           <p className="certificado-curso">{certificado.curso}</p>
-          <p>Emitido em {new Date(certificado.emitido_em).toLocaleDateString('pt-BR')}</p>
-          <p>Código de verificação <a href={`/api/v1/certificados/${certificado.codigo}`}>{certificado.codigo}</a></p>
+          <div className="certificado-selo" aria-hidden="true">★</div>
+          <div className="certificado-validacao">
+            <p>Emitido em <time dateTime={certificado.emitido_em}>{new Date(certificado.emitido_em).toLocaleDateString('pt-BR')}</time></p>
+            <p>Código de verificação <a href={`/api/v1/certificados/${certificado.codigo}`}>{certificado.codigo}</a></p>
+          </div>
         </article>
         <button type="button" onClick={() => window.print()}>Imprimir certificado</button>
       </>}

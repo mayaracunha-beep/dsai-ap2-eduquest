@@ -7,15 +7,21 @@
   color-scheme: light;
 
   /* --- cores --- */
-  --fundo: #f4f6fb;
+  --fundo: #f4f6fa;
   --superficie: #ffffff;
   --superficie-alt: #f8fafc;
-  --texto: #0f172a;
+  --texto: #142137;
   --texto-sec: #475569;
   --borda: #e2e8f0;
-  --primaria: #2563eb;
-  --primaria-escura: #1d4ed8;
-  --primaria-suave: #eff6ff;
+  --primaria: #174786;
+  --primaria-escura: #102b54;
+  --primaria-suave: #e8f0fc;
+  --navegacao: #112747;
+  --navegacao-texto: #dbe8fa;
+  --navegacao-ativa: #294b78;
+  --foco-topo: #f9d477;
+  --conquista: #795012;
+  --conquista-suave: #fff3d4;
   --sucesso: #15803d;
   --sucesso-suave: #dcfce7;
   --aviso: #b45309;
@@ -27,7 +33,7 @@
   /* --- tipografia --- */
   --fonte: system-ui, -apple-system, 'Segoe UI', sans-serif;
   --tam-base: 1rem;
-  --tam-h1: 1.75rem;
+  --tam-h1: clamp(1.65rem, 3.5vw, 2.5rem);
   --tam-h2: 1.25rem;
   --tam-h3: 1.05rem;
   --tam-leitura: 1.0625rem;
@@ -47,7 +53,8 @@
 
   /* --- raios e sombras --- */
   --raio-s: 8px;
-  --raio-m: 12px;
+  --raio-m: 16px;
+  --raio-g: 22px;
   --raio-pill: 999px;
   --sombra-1: 0 1px 2px rgb(15 23 42 / 0.06);
   --sombra-2: 0 6px 16px rgb(15 23 42 / 0.1);
@@ -158,8 +165,9 @@ header.topo {
   flex-wrap: wrap;
   gap: var(--esp-3);
   padding: var(--esp-3) var(--esp-6);
-  background: var(--superficie);
-  border-bottom: 1px solid var(--borda);
+  background: var(--navegacao);
+  color: var(--navegacao-texto);
+  border-bottom: 1px solid var(--navegacao-ativa);
   box-shadow: var(--sombra-1);
 }
 
@@ -167,7 +175,7 @@ header.topo {
   display: flex;
   align-items: center;
   gap: var(--esp-2);
-  color: var(--texto);
+  color: var(--texto-invertido);
   text-decoration: none;
 }
 
@@ -178,8 +186,8 @@ header.topo {
   width: 2rem;
   height: 2rem;
   border-radius: var(--raio-s);
-  background: var(--primaria);
-  color: var(--texto-invertido);
+  background: var(--foco-topo);
+  color: var(--navegacao);
   font-size: 0.8rem;
   font-weight: var(--peso-forte);
   letter-spacing: 0.04em;
@@ -206,26 +214,31 @@ nav.nav-principal {
   border: 1px solid transparent;
   border-radius: var(--raio-s);
   background: transparent;
-  color: var(--texto-sec);
+  color: var(--navegacao-texto);
   cursor: pointer;
 }
 
 .nav-item:hover {
-  background: var(--superficie-alt);
-  color: var(--texto);
+  background: var(--navegacao-ativa);
+  color: var(--texto-invertido);
 }
 
 .nav-item[aria-current='page'] {
-  background: var(--primaria-suave);
-  color: var(--primaria-escura);
+  background: var(--navegacao-ativa);
+  color: var(--texto-invertido);
 }
 
 .nav-item.nav-sair {
-  color: var(--erro);
+  border-color: var(--navegacao-ativa);
+  color: var(--navegacao-texto);
 }
 
 .nav-item.nav-sair:hover {
-  background: var(--erro-suave);
+  background: var(--navegacao-ativa);
+}
+
+.topo .nav-item:focus-visible {
+  outline-color: var(--foco-topo);
 }
 
 /* ============================ alertas e estados ============================ */
@@ -1867,55 +1880,125 @@ main:focus {
   margin-bottom: var(--esp-6);
 }
 
+/* Superfícies de estudo, catálogo e certificado */
+.cabecalho-estudos {
+  padding: clamp(var(--esp-6), 5vw, var(--esp-12));
+  border-radius: var(--raio-g);
+  background: linear-gradient(115deg, var(--navegacao), var(--primaria));
+  color: var(--texto-invertido);
+}
+
+.cabecalho-estudos h1 { margin: 0 0 var(--esp-2); }
+.cabecalho-estudos p { max-width: 56ch; margin: 0; color: var(--navegacao-texto); }
+.cabecalho-catalogo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--esp-6); align-items: center; }
+.resumo-docente { display: flex; flex-wrap: wrap; gap: var(--esp-3); margin: 0; }
+.resumo-docente div { min-width: 7rem; padding: var(--esp-3); border-radius: var(--raio-s); background: var(--navegacao-ativa); }
+.resumo-docente dt { color: var(--navegacao-texto); font-size: var(--tam-sec); }
+.resumo-docente dd { margin: 0; font-size: var(--tam-h2); font-weight: var(--peso-forte); }
+.painel-estudos > article { padding: 0; background: transparent; border: 0; box-shadow: none; }
+.painel-estudos .grade-painel { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--esp-4); }
+.painel-estudos .cartao-painel { padding: var(--esp-6); }
+.painel-estudos .cartao-painel h2 { font-size: var(--tam-h2); }
+.cartao-continuar { grid-column: span 2; background: var(--primaria-suave); }
+.cartao-nivel { background: var(--sucesso-suave); }
+.cartao-conquistas { background: var(--conquista-suave); color: var(--conquista); }
+.lista-continuar li { padding: var(--esp-4); border: 1px solid var(--borda); border-radius: var(--raio-m); background: var(--superficie); }
+.lista-continuar li button { margin-top: var(--esp-2); }
+.filtros-catalogo { background: var(--superficie-alt); border-radius: var(--raio-m); padding: var(--esp-4); align-items: end; }
+.filtros-catalogo label { margin: 0; }
+.filtros-catalogo label:has(input[type='search']) { flex: 1 1 14rem; }
+.filtros-catalogo input[type='search'] { width: 100%; }
+.formulario-novo-curso { margin-block: var(--esp-4); }
+.catalogo-estudos .card-curso { padding: 0; overflow: hidden; }
+.catalogo-estudos .card-curso-topo { flex-direction: column; align-items: flex-start; padding: var(--esp-6); background: var(--primaria-suave); }
+.catalogo-estudos .card-curso-topo h3 { color: var(--primaria-escura); }
+.card-curso-progresso { display: grid; gap: var(--esp-1); padding-inline: var(--esp-6); color: var(--texto-sec); font-size: var(--tam-sec); }
+.card-curso-progresso progress { width: 100%; accent-color: var(--sucesso); }
+.card-curso-rodape { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-3); margin-top: auto; padding: 0 var(--esp-6) var(--esp-4); color: var(--texto-sec); }
+.card-curso-rodape button { margin-left: auto; }
+.atalhos-curso { display: flex; flex-wrap: wrap; gap: var(--esp-2); margin-block: var(--esp-4); }
+.atalhos-curso button { background: var(--primaria-suave); color: var(--primaria-escura); border: 1px solid var(--borda); }
+.atalhos-curso button:hover { background: var(--primaria); color: var(--texto-invertido); }
+.atalho-docente { margin-block: var(--esp-6); padding: var(--esp-4); border-radius: var(--raio-m); background: var(--primaria-suave); }
+.atalho-docente h2 { margin: 0; }
+.atalho-docente p { color: var(--texto-sec); }
+[id^='curso-'] { scroll-margin-top: 7rem; }
+
 .certificado-eduquest {
   margin-block: var(--esp-4);
-  padding: clamp(1.25rem, 5vw, 3rem);
-  border: 4px double #1d4ed8;
-  border-radius: var(--raio-s);
-  background: #fff;
-  color: #172554;
+  padding: clamp(var(--esp-4), 5vw, var(--esp-12));
+  border: 5px double var(--primaria);
+  border-radius: var(--raio-m);
+  background: var(--superficie);
+  color: var(--navegacao);
   text-align: center;
   overflow-wrap: anywhere;
 }
 
-.certificado-marca,
-.certificado-curso {
-  color: #0f766e;
+.certificado-marca {
+  margin: 0 0 var(--esp-2);
+  color: var(--sucesso);
   font-weight: var(--peso-forte);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
 }
 
-.certificado-nome {
-  border-top: 2px solid #b45309;
-  padding-top: var(--esp-4);
-  font-size: clamp(1.5rem, 4vw, 2.25rem);
-  font-weight: var(--peso-forte);
-}
-
-@media print {
-  body:has(.certificado-eduquest) * {
-    visibility: hidden;
-  }
-
-  body:has(.certificado-eduquest) .certificado-eduquest,
-  body:has(.certificado-eduquest) .certificado-eduquest * {
-    visibility: visible;
-  }
-
-  .certificado-eduquest {
-    position: absolute;
-    inset: 0 0 auto;
-    margin: 0;
-  }
-}
-
+.certificado-eduquest h3 { font: 700 clamp(1.75rem, 5vw, 3rem) Georgia, serif; margin: 0; }
+.certificado-nome { margin: var(--esp-6) 0 var(--esp-1); font: 700 clamp(1.5rem, 4vw, 2.25rem) Georgia, serif; }
+.certificado-legenda { margin: 0; color: var(--texto-sec); }
+.certificado-curso { margin: var(--esp-1) 0; color: var(--sucesso); font-weight: var(--peso-forte); }
+.certificado-validacao { border-top: 1px solid var(--borda); padding-top: var(--esp-2); font-size: var(--tam-sec); }
+.certificado-validacao p { margin: var(--esp-1) 0; }
 .certificado-selo {
   display: grid;
   place-items: center;
-  margin: var(--esp-3) auto;
+  margin: var(--esp-4) auto;
   width: 2.75rem;
   height: 2.75rem;
-  border: 2px solid #b45309;
+  border: 2px solid var(--conquista);
   border-radius: 50%;
-  color: #92400e;
-  background: #fffbeb;
+  color: var(--conquista);
+  background: var(--conquista-suave);
+}
+
+@media (max-width: 760px) {
+  header.topo { position: static; padding: var(--esp-3) var(--esp-4); }
+  .painel-estudos .grade-painel { grid-template-columns: minmax(0, 1fr); }
+  .cartao-continuar { grid-column: auto; }
+  [id^='curso-'] { scroll-margin-top: var(--esp-3); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .aviso-xp, .aviso-xp-nivel, .aviso-conquistas { animation: chegada-recompensa 360ms ease-out both; }
+  .aviso-xp-nivel { animation-delay: 100ms; }
+  @keyframes chegada-recompensa {
+    from { opacity: 0; transform: translateY(var(--esp-2)); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+@page certificado { size: A4 landscape; margin: 12mm; }
+
+@media print {
+  body:has(.certificado-eduquest) *:not(:has(.certificado-eduquest)):not(.certificado-eduquest):not(.certificado-eduquest *) {
+    display: none !important;
+  }
+
+  body:has(.certificado-eduquest) :is(main, section):has(.certificado-eduquest) {
+    display: block;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+
+  .certificado-eduquest {
+    page: certificado;
+    break-inside: avoid;
+    margin: 0;
+    padding: 12mm;
+    print-color-adjust: exact;
+  }
 }

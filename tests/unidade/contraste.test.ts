@@ -29,6 +29,11 @@ const PARES: [string, string][] = [
   ['aviso', 'aviso-suave'],
   ['erro', 'superficie'],
   ['erro', 'erro-suave'],
+  ['navegacao-texto', 'navegacao'],
+  ['navegacao-texto', 'primaria'],
+  ['navegacao-texto', 'navegacao-ativa'],
+  ['texto-invertido', 'navegacao-ativa'],
+  ['conquista', 'conquista-suave'],
 ]
 
 describe('funções de contraste (WCAG)', () => {

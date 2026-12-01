@@ -59,7 +59,7 @@ export function TurmasCurso({ cursoId, avaliacoes = [] }: { cursoId: string; ava
   }
 
   return (
-    <section className="bloco-progresso" aria-label="Turmas" aria-busy={ocupado}>
+    <section id="curso-turmas" tabIndex={-1} className="bloco-progresso" aria-label="Turmas" aria-busy={ocupado}>
       <h2>Turmas</h2>
       {erro && <p role="alert" className="erro">{erro}</p>}
       {mensagem && <p role="status">{mensagem}</p>}

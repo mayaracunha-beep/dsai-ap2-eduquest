@@ -15,6 +15,7 @@ import { QuestoesModulo } from './Questoes'
 import { AvaliacaoDetalhe } from './Avaliacoes'
 import { CertificadoCurso } from './CertificadoCurso'
 import { RelatorioProgresso } from './RelatorioProgresso'
+import type { RespostaPainel } from '../tiposPainel'
 import { TurmasCurso } from './TurmasCurso'
 
 interface ResumoCurso {
@@ -143,6 +144,7 @@ export function PaginaCatalogo({ sessao }: Props) {
   const [busca, setBusca] = useState('')
   const [publicacao, setPublicacao] = useState('todas')
   const [somenteMeus, setSomenteMeus] = useState(false)
+  const [emAndamento, setEmAndamento] = useState<RespostaPainel['cursos']>([])
   const { cursoAberto } = useLocalizacao()
 
   const carregar = useCallback(async () => {
@@ -158,6 +160,17 @@ export function PaginaCatalogo({ sessao }: Props) {
   useEffect(() => {
     void carregar()
   }, [carregar])
+
+  useEffect(() => {
+    if (sessao.papel !== 'estudante' || cursoAberto) return
+    let ativo = true
+    api<RespostaPainel>('/api/v1/painel').then((dados) => {
+      if (ativo) setEmAndamento(dados.cursos ?? [])
+    }).catch(() => {
+      if (ativo) setEmAndamento([])
+    })
+    return () => { ativo = false }
+  }, [sessao.papel, sessao.usuarioId, cursoAberto])
 
   async function criarCurso(evento: FormEvent) {
     evento.preventDefault()
@@ -185,10 +198,24 @@ export function PaginaCatalogo({ sessao }: Props) {
     const titulo = normalizarBusca(curso.titulo)
     return correspondePublicacao && correspondeAutoria && palavras.every((palavra) => titulo.includes(palavra))
   })
+  const professor = sessao.papel === 'professor'
+  const meusCursos = professor ? cursos?.filter((curso) => curso.donoId === sessao.usuarioId) : undefined
 
   return (
-    <main className="principal principal-largo">
-      <h1 className="titulo-pagina">Catálogo de aprendizagem</h1>
+    <main className="principal principal-largo catalogo-estudos">
+      <div className="cabecalho-estudos cabecalho-catalogo">
+        <div>
+          <h1>Catálogo de aprendizagem</h1>
+          <p>{professor ? 'Abra um curso próprio para editar aulas, organizar turmas e acompanhar o progresso.'
+            : 'Escolha um curso para encontrar aulas, apostilas e avaliações.'}</p>
+        </div>
+        {meusCursos && (
+          <dl className="resumo-docente">
+            <div><dt>Meus cursos</dt><dd>{meusCursos.length}</dd></div>
+            <div><dt>Publicados</dt><dd>{meusCursos.filter((curso) => curso.publicado).length}</dd></div>
+          </dl>
+        )}
+      </div>
 
       {erro && (
         <p role="alert" className="erro">
@@ -202,7 +229,7 @@ export function PaginaCatalogo({ sessao }: Props) {
       )}
 
       {sessao.papel === 'professor' && (
-        <form onSubmit={criarCurso}>
+        <form onSubmit={criarCurso} className="formulario-novo-curso">
           <label htmlFor="titulo-curso">Novo curso</label>
           <input
             id="titulo-curso"
@@ -215,7 +242,7 @@ export function PaginaCatalogo({ sessao }: Props) {
 
       <section>
         <h2>Cursos</h2>
-        <div className="barra-acoes">
+        <div className="barra-acoes filtros-catalogo">
           <label>Buscar pelo título
             <input type="search" value={busca} onChange={(evento) => setBusca(evento.target.value)} />
           </label>
@@ -239,7 +266,7 @@ export function PaginaCatalogo({ sessao }: Props) {
             }}>Limpar filtros</button>
           )}
         </div>
-        {!cursos ? (
+        {!cursos ? !erro && (
           <div className="skeleton-lista" role="status">
             <span className="skeleton-card" aria-hidden="true" />
             <span className="skeleton-card" aria-hidden="true" />
@@ -256,24 +283,34 @@ export function PaginaCatalogo({ sessao }: Props) {
             </p>
           </div>
         ) : resultados?.length === 0 ? (
-          <p role="status">Nenhum curso corresponde à busca e aos filtros.</p>
+          <p className="estado-vazio" role="status">Nenhum curso corresponde à busca e aos filtros.</p>
         ) : (
           <ul className="grade-cursos">
-            {resultados?.map((curso) => (
-              <li key={curso.id} className="card-curso">
-                <div className="card-curso-topo">
-                  <h3>{curso.titulo}</h3>
-                  <span
-                    className={`badge ${curso.publicado ? 'badge-sucesso' : 'badge-aviso'}`}
-                  >
-                    {estado(curso.publicado)}
-                  </span>
-                </div>
-                <button type="button" onClick={() => abrirCurso(curso.id)}>
-                  Abrir
-                </button>
-              </li>
-            ))}
+            {resultados?.map((curso) => {
+              const progresso = emAndamento.find((item) => item.cursoId === curso.id)
+              return (
+                <li key={curso.id} className="card-curso">
+                  <div className="card-curso-topo">
+                    <h3>{curso.titulo}</h3>
+                    <span
+                      className={`badge ${curso.publicado ? 'badge-sucesso' : 'badge-aviso'}`}
+                    >
+                      {estado(curso.publicado)}
+                    </span>
+                  </div>
+                  {progresso && (
+                    <div className="card-curso-progresso">
+                      <progress aria-label={`Progresso em ${curso.titulo}`} max={100} value={progresso.percentual} />
+                      <span>{progresso.aulasConcluidas} de {progresso.aulasTotal} aulas · {progresso.percentual}%</span>
+                    </div>
+                  )}
+                  <div className="card-curso-rodape">
+                    {professor && curso.donoId === sessao.usuarioId && <span>Curso próprio</span>}
+                    <button type="button" onClick={() => abrirCurso(curso.id)}>Abrir</button>
+                  </div>
+                </li>
+              )
+            })}
           </ul>
         )}
       </section>
@@ -470,6 +507,17 @@ function DetalheCurso({ sessao, cursoId, aoVoltar }: PropsCurso) {
         </p>
       </div>
 
+      <nav className="atalhos-curso" aria-label="Seções do curso">
+        <button type="button" onClick={() => document.getElementById('curso-aulas')?.focus()}>Aulas e apostilas</button>
+        <button type="button" onClick={() => document.getElementById('curso-avaliacoes')?.focus()}>Avaliações</button>
+        {sessao.papel === 'professor' && curso.donoId === sessao.usuarioId && (
+          <>
+            <button type="button" onClick={() => document.getElementById('curso-turmas')?.focus()}>Ir para turmas</button>
+            <button type="button" onClick={() => document.getElementById('curso-relatorio')?.focus()}>Ir para o relatório</button>
+          </>
+        )}
+      </nav>
+
       {(sessao.papel === 'estudante' || sessao.papel === 'administrador' || curso.donoId === sessao.usuarioId) && (
         <CertificadoCurso key={curso.id} cursoId={curso.id} podeConfigurar={sessao.papel !== 'estudante'} />
       )}
@@ -587,7 +635,7 @@ function DetalheCurso({ sessao, cursoId, aoVoltar }: PropsCurso) {
         </>
       )}
 
-      <section>
+      <section id="curso-aulas" tabIndex={-1}>
         <h2>Modulos</h2>
         {curso.modulos.length === 0 ? (
           <p className="valor-vazio">Nenhum modulo ainda.</p>
@@ -745,7 +793,7 @@ function DetalheCurso({ sessao, cursoId, aoVoltar }: PropsCurso) {
         )}
       </section>
 
-      <section>
+      <section id="curso-avaliacoes" tabIndex={-1}>
         <h2>Avaliações</h2>
         {sessao.papel === 'professor' && curso.donoId === sessao.usuarioId && (
           <SimuladosCurso key={`simulados-${cursoId}`} cursoId={cursoId} aoCriar={carregar} />
