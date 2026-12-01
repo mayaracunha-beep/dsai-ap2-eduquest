@@ -36,19 +36,48 @@ export function PaginaPainel() {
   }, [])
 
   return (
-    <main>
+    <main className="principal-largo painel-estudos">
       <article>
-        <h1>Painel</h1>
+        <div className="cabecalho-estudos">
+          <h1>Painel</h1>
+          <p>Retome seus cursos e acompanhe suas próximas missões.</p>
+        </div>
         {erro && (
           <p role="alert" className="erro">
             {erro}
           </p>
         )}
         {painel === null ? (
-          !erro && <p className="carregando">Carregando painel…</p>
+          !erro && <p className="carregando" role="status">Carregando painel…</p>
         ) : (
           <div className="grade-painel">
-            <section className="cartao-painel" aria-labelledby="painel-nivel">
+            <section className="cartao-painel cartao-continuar" aria-labelledby="painel-cursos">
+              <h2 id="painel-cursos">Continuar estudando</h2>
+              {painel.cursos.length === 0 ? (
+                <p className="valor-vazio">Você ainda não começou nenhum curso.</p>
+              ) : (
+                <ul className="lista-painel lista-continuar">
+                  {painel.cursos.map((curso) => (
+                    <li key={curso.cursoId}>
+                      <strong>{curso.titulo}</strong>
+                      <Barra nome={`Progresso em ${curso.titulo}`} atual={curso.aulasConcluidas} maximo={curso.aulasTotal} />
+                      <span className="item-loja-estoque">
+                        {curso.aulasConcluidas} de {curso.aulasTotal} aulas ({curso.percentual}%)
+                      </span>
+                      <button type="button" onClick={() => abrirCursoNoCatalogo(curso.cursoId)}>
+                        Continuar {curso.titulo}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <button type="button" className={painel.cursos.length ? 'botao-secundario' : undefined}
+                onClick={() => navegarParaVista('catalogo')}>
+                Explorar catálogo
+              </button>
+            </section>
+
+            <section className="cartao-painel cartao-nivel" aria-labelledby="painel-nivel">
               <h2 id="painel-nivel">Seu nível</h2>
               <p className="painel-destaque">Nível {painel.xp.nivel}</p>
               <Barra
@@ -62,15 +91,7 @@ export function PaginaPainel() {
               </p>
             </section>
 
-            <section className="cartao-painel" aria-labelledby="painel-moedas">
-              <h2 id="painel-moedas">Moedas</h2>
-              <p className="painel-destaque">{formatarMoedas(painel.moedas.saldo)}</p>
-              <button type="button" className="botao-secundario" onClick={() => navegarParaVista('loja')}>
-                Ir para a loja
-              </button>
-            </section>
-
-            <section className="cartao-painel" aria-labelledby="painel-missoes">
+            <section className="cartao-painel cartao-missoes" aria-labelledby="painel-missoes">
               <h2 id="painel-missoes">Missões em andamento</h2>
               {painel.missoes.length === 0 ? (
                 <p className="valor-vazio">Nenhuma missão em andamento.</p>
@@ -95,33 +116,15 @@ export function PaginaPainel() {
               </button>
             </section>
 
-            <section className="cartao-painel" aria-labelledby="painel-cursos">
-              <h2 id="painel-cursos">Continue estudando</h2>
-              {painel.cursos.length === 0 ? (
-                <p className="valor-vazio">Você ainda não começou nenhum curso.</p>
-              ) : (
-                <ul className="lista-painel">
-                  {painel.cursos.map((curso) => (
-                    <li key={curso.cursoId}>
-                      <strong>{curso.titulo}</strong>
-                      <Barra nome={`Progresso em ${curso.titulo}`} atual={curso.aulasConcluidas} maximo={curso.aulasTotal} />
-                      <span className="item-loja-estoque">
-                        {curso.aulasConcluidas} de {curso.aulasTotal} aulas ({curso.percentual}%)
-                      </span>
-                      <button
-                        type="button"
-                        className="botao-secundario"
-                        onClick={() => abrirCursoNoCatalogo(curso.cursoId)}
-                      >
-                        Continuar {curso.titulo}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
+            <section className="cartao-painel cartao-moedas" aria-labelledby="painel-moedas">
+              <h2 id="painel-moedas">Moedas</h2>
+              <p className="painel-destaque">{formatarMoedas(painel.moedas.saldo)}</p>
+              <button type="button" className="botao-secundario" onClick={() => navegarParaVista('loja')}>
+                Ir para a loja
+              </button>
             </section>
 
-            <section className="cartao-painel" aria-labelledby="painel-conquistas">
+            <section className="cartao-painel cartao-conquistas" aria-labelledby="painel-conquistas">
               <h2 id="painel-conquistas">Conquistas</h2>
               <p className="painel-destaque">
                 {painel.conquistas.desbloqueadas} de {painel.conquistas.total}

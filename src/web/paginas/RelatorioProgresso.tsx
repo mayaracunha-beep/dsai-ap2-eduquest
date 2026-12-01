@@ -28,7 +28,7 @@ export function RelatorioProgresso({ cursoId }: { cursoId: string }) {
   }
 
   return (
-    <section className="bloco-progresso" aria-label="Relatório de progresso">
+    <section id="curso-relatorio" tabIndex={-1} className="bloco-progresso" aria-label="Relatório de progresso">
       <h2>Relatório de progresso</h2>
       <button type="button" className="botao-secundario" onClick={consultar} disabled={carregando}>
         {estudantes === null ? 'Consultar relatório' : 'Atualizar relatório'}
