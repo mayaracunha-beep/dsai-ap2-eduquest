@@ -4,7 +4,7 @@ Plataforma web de ensino gamificada: cursos → módulos → aulas, exercícios,
 
 **Equipe (AP1):** Breno Yuri Saraiva Sawaki · Jessica Lopes Melo
 
-**URL pública (AP1):** `https://eduquest-n1jj.onrender.com/` — ver [§15](#15-deploy-url-pública).
+**URL histórica da AP1:** `https://eduquest-n1jj.onrender.com/` — ver [§15](#15-deploy-url-pública).
 
 ## 1. Visão geral
 
@@ -285,7 +285,7 @@ Não há estratégia de branches definida neste projeto — siga o fluxo acima n
 
 ## 15. Deploy (URL pública)
 
-**URL pública (AP1):** `https://eduquest-n1jj.onrender.com/`
+**URL histórica da AP1:** `https://eduquest-n1jj.onrender.com/`
 
 O [Blueprint da AP2](render.yaml) aponta para a `main` do fork e define o serviço `eduquest-ap2` e o banco `eduquest-ap2-db`. Ative-o em um workspace Render com acesso ao fork. Confirme o SHA do deploy no painel e teste `/api/v1/health` na URL atribuída ao serviço. Para importar os cursos, execute `npm run db:importar-cursos -- <e-mail-do-professor>` em um ambiente com acesso ao banco da AP2, usando uma conta de professor já provisionada.
 
@@ -308,3 +308,12 @@ Contas de demonstração para o ambiente de desenvolvimento (criadas pelo seed d
 | estudante | `estudante@eduquest.example` |
 | professor | `professor@eduquest.example` |
 | administrador | `admin@eduquest.example` |
+
+## 16. Roteiro de demonstração da AP2
+
+Use um ambiente de demonstração com o banco migrado, um professor dono dos cursos e contas de estudante. Com o comando de importação da [§3](#3-instalação), atribua os cursos de exemplo ao professor já provisionado nesse ambiente.
+
+1. **Catálogo e material.** Busque `POSTGRESQL SQL` em **Catálogo**. Abra **SQL e PostgreSQL**, entre na primeira aula e clique em **Baixar sql-postgresql.pdf**. O mesmo fluxo está disponível nos cursos de Java e de Redes.
+2. **Turma e progresso.** Como professor dono, abra **Gerenciar turmas**, crie uma turma e matricule um estudante pelo e-mail. A tabela começa em 0% para o estudante que ainda não concluiu aulas. Use **Consultar relatório** no curso para ver o progresso por curso.
+3. **Avaliação e revisão.** Como estudante, abra **Avaliação final**, responda às questões e envie a tentativa. Para demonstrar **Temas para revisão**, o professor classifica uma questão pelo **Banco de questões**, cria um simulado e o estudante envia uma resposta incorreta. O professor consulta **Desempenho por questão** na avaliação.
+4. **Certificado.** O professor abre **Configurar certificado** e salva os requisitos. Depois de cumpri-los, o estudante abre **Consultar certificado**, emite o documento e pode imprimi-lo. O código disponibiliza a verificação pública do curso e da data de emissão.
