@@ -478,7 +478,7 @@ function DetalheCurso({ sessao, cursoId, aoVoltar }: PropsCurso) {
         <RelatorioProgresso key={curso.id} cursoId={curso.id} />
       )}
       {sessao.papel === 'professor' && curso.donoId === sessao.usuarioId && (
-        <TurmasCurso key={`turmas-${curso.id}`} cursoId={curso.id} />
+        <TurmasCurso key={`turmas-${curso.id}`} cursoId={curso.id} avaliacoes={avaliacoes ?? []} />
       )}
 
       {sessao.papel === 'estudante' && curso.progresso && (

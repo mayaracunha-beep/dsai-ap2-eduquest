@@ -1,13 +1,14 @@
 import { useState, type FormEvent } from 'react'
 import { api, mensagemDeErro } from '../cliente'
 import { TabelaProgresso, type ProgressoEstudante } from './RelatorioProgresso'
+import { IndicadoresTurma, type AvaliacaoDaTurma } from './IndicadoresTurma'
 
 interface Turma {
   id: string
   nome: string
 }
 
-export function TurmasCurso({ cursoId }: { cursoId: string }) {
+export function TurmasCurso({ cursoId, avaliacoes = [] }: { cursoId: string; avaliacoes?: AvaliacaoDaTurma[] }) {
   const rota = `/api/v1/cursos/${cursoId}/turmas`
   const [turmas, setTurmas] = useState<Turma[] | null>(null)
   const [nome, setNome] = useState('')
@@ -95,6 +96,7 @@ export function TurmasCurso({ cursoId }: { cursoId: string }) {
               </form>
               <h3>Progresso da turma</h3>
               {progresso.length > 0 ? <TabelaProgresso estudantes={progresso} /> : <p>Nenhum estudante matriculado nesta turma.</p>}
+              <IndicadoresTurma key={turmaId} turmaId={turmaId} avaliacoes={avaliacoes} />
             </>
           )}
         </>

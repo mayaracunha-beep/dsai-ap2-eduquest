@@ -2,6 +2,7 @@ import { erroNaoEncontrado, erroProibido, erroValidacao } from '../erros'
 import { prisma } from '../prisma'
 import { uuidValido } from '../tipos'
 import { calcularRelatorioProgresso, exigirProfessorDonoDoCurso, type UsuarioSessao } from './catalogo'
+import { desempenhoNaTurma } from './avaliacoes'
 
 const resumo = { id: true, nome: true } as const
 
@@ -49,4 +50,31 @@ export async function matricularEstudante(usuario: UsuarioSessao, id: unknown, v
 export async function relatorioDaTurma(usuario: UsuarioSessao, id: unknown) {
   const turma = await turmaDoProfessor(usuario, id)
   return calcularRelatorioProgresso(turma.curso_id, turma.id)
+}
+
+export async function indicadoresDaTurma(usuario: UsuarioSessao, id: unknown) {
+  const turma = await turmaDoProfessor(usuario, id)
+  const [progresso, tentativas] = await Promise.all([
+    calcularRelatorioProgresso(turma.curso_id, turma.id),
+    prisma.tentativaAvaliacao.groupBy({
+      by: ['usuario_id'],
+      where: {
+        avaliacao: { curso_id: turma.curso_id, publicado: true },
+        usuario: { papel: 'estudante', matriculas: { some: { turma_id: turma.id } } },
+      },
+      _count: { _all: true },
+    }),
+  ])
+  const enviaram = new Set(tentativas.map((item) => item.usuario_id))
+  return {
+    matriculados: progresso.length,
+    participantes: progresso.filter((linha) => linha.aulasConcluidas > 0 || enviaram.has(linha.estudanteId)).length,
+    concluintes: progresso.filter((linha) => linha.percentual === 100).length,
+    tentativas: tentativas.reduce((total, linha) => total + linha._count._all, 0),
+  }
+}
+
+export async function desempenhoDaTurma(usuario: UsuarioSessao, id: unknown, avaliacao: unknown) {
+  const turma = await turmaDoProfessor(usuario, id)
+  return desempenhoNaTurma(usuario, avaliacao, turma)
 }
