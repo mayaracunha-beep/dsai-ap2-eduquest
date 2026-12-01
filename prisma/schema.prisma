@@ -37,6 +37,7 @@ model Usuario {
   papel         Papel
   nome          String?  @db.VarChar(60)
   avatar        String?  @db.VarChar(30)
+  suspenso_em   DateTime?
   criado_em     DateTime @default(now())
   atualizado_em DateTime @updatedAt
 
@@ -65,6 +66,18 @@ model Usuario {
   preferencias_notificacao PreferenciaNotificacao[]
 
   @@map("usuario")
+}
+
+model HistoricoSuspensao {
+  id         Int      @id @default(autoincrement())
+  conta_id   String   @db.Uuid
+  autor_id   String   @db.Uuid
+  suspensa   Boolean
+  motivo     String   @db.VarChar(300)
+  criado_em  DateTime @default(now())
+
+  @@index([conta_id, id])
+  @@map("historico_suspensao")
 }
 
 model Credencial {

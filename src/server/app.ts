@@ -8,6 +8,7 @@ import { carregarSessao } from './middlewares/sessao'
 import { rotasAparencia } from './rotas/aparencia'
 import { rotasAuth } from './rotas/auth'
 import { rotasAvaliacoes } from './rotas/avaliacoes'
+import { rotasAdministracao } from './rotas/administracao'
 import { rotasCatalogo } from './rotas/catalogo'
 import { rotasTurmas } from './rotas/turmas'
 import { rotasCertificados } from './rotas/certificados'
@@ -46,6 +47,7 @@ export function criarApp() {
   app.use('/api/v1', rotasCertificados)
   app.use('/api/v1', rotasQuestoes)
   app.use('/api/v1', rotasAvaliacoes)
+  app.use('/api/v1', rotasAdministracao)
   app.use('/api/v1', rotasXp)
   app.use('/api/v1', rotasLoja)
   app.use('/api/v1', rotasMissoes)
